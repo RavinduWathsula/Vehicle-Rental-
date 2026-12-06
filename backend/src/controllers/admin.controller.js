@@ -6,41 +6,128 @@ class AdminController {
    */
   getDashboardStats = async (req, res, next) => {
     try {
-      // 1. Total Revenue
+      // 1. Booking totals & revenue
       const [revRows] = await pool.query(
-        "SELECT COALESCE(SUM(total_amount), 0) as totalRevenue FROM bookings WHERE booking_status != 'cancelled'"
+        `SELECT 
+           COALESCE(SUM(CASE WHEN booking_status != 'cancelled' THEN total_amount ELSE 0 END), 0) as totalRevenue,
+           COUNT(*) as totalBookings,
+           SUM(CASE WHEN booking_status IN ('active', 'confirmed') THEN 1 ELSE 0 END) as activeBookings,
+           SUM(CASE WHEN booking_status = 'pending' THEN 1 ELSE 0 END) as pendingBookings,
+           SUM(CASE WHEN booking_status = 'completed' THEN 1 ELSE 0 END) as completedBookings,
+           SUM(CASE WHEN booking_status = 'cancelled' THEN 1 ELSE 0 END) as cancelledBookings
+         FROM bookings`
       );
-      const totalRevenue = parseFloat(revRows[0].totalRevenue) || 0;
+      const bSummary = revRows[0] || {};
+      const totalRevenue = parseFloat(bSummary.totalRevenue) || 0;
+      const totalBookings = parseInt(bSummary.totalBookings) || 0;
+      const activeBookings = parseInt(bSummary.activeBookings) || 0;
+      const pendingBookings = parseInt(bSummary.pendingBookings) || 0;
+      const completedBookings = parseInt(bSummary.completedBookings) || 0;
+      const cancelledBookings = parseInt(bSummary.cancelledBookings) || 0;
 
-      // 2. Active Bookings
-      const [actRows] = await pool.query(
-        "SELECT COUNT(*) as activeBookings FROM bookings WHERE booking_status IN ('active', 'confirmed')"
-      );
-      const activeBookings = parseInt(actRows[0].activeBookings) || 0;
-
-      // 3. Total Customers
+      // 2. Total Customers
       const [custRows] = await pool.query(
         "SELECT COUNT(*) as totalCustomers FROM users WHERE role = 'customer'"
       );
       const totalCustomers = parseInt(custRows[0].totalCustomers) || 0;
 
-      // 4. Fleet Size
+      // 3. Fleet Size & Status Breakdown
       const [fleetRows] = await pool.query(
-        "SELECT COUNT(*) as fleetSize FROM vehicles"
+        `SELECT 
+           COUNT(*) as fleetSize,
+           SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as availableVehicles,
+           SUM(CASE WHEN status = 'rented' THEN 1 ELSE 0 END) as rentedVehicles,
+           SUM(CASE WHEN status = 'maintenance' THEN 1 ELSE 0 END) as maintenanceVehicles
+         FROM vehicles`
       );
-      const fleetSize = parseInt(fleetRows[0].fleetSize) || 0;
+      const fSummary = fleetRows[0] || {};
+      const fleetSize = parseInt(fSummary.fleetSize) || 0;
+      const availableVehicles = parseInt(fSummary.availableVehicles) || 0;
+      const rentedVehicles = parseInt(fSummary.rentedVehicles) || 0;
+      const maintenanceVehicles = parseInt(fSummary.maintenanceVehicles) || 0;
 
-      // 5. Recent Bookings (up to 5)
+      // 4. Drivers summary
+      const [driverRows] = await pool.query(
+        `SELECT 
+           COUNT(*) as totalDrivers,
+           SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as availableDrivers
+         FROM drivers`
+      );
+      const totalDrivers = parseInt(driverRows[0]?.totalDrivers) || 0;
+      const availableDrivers = parseInt(driverRows[0]?.availableDrivers) || 0;
+
+      // 5. Recent Bookings (up to 8) with vehicle image & pickup location
       const [recentBookings] = await pool.query(
         `SELECT b.id, b.booking_reference, b.pickup_datetime, b.return_datetime, 
-                b.total_amount, b.booking_status, b.payment_status,
-                v.brand, v.model, 
+                b.total_amount, b.booking_status, b.payment_status, b.created_at,
+                v.brand, v.model, v.registration_number,
+                (SELECT vi.image_url FROM vehicle_images vi WHERE vi.vehicle_id = v.id ORDER BY vi.is_primary DESC, vi.id ASC LIMIT 1) as vehicle_image,
+                pl.name as pickup_location,
                 u.name as customer_name, u.email as customer_email
          FROM bookings b
          JOIN vehicles v ON b.vehicle_id = v.id
          JOIN users u ON b.user_id = u.id
+         LEFT JOIN locations pl ON b.pickup_location_id = pl.id
          ORDER BY b.created_at DESC
-         LIMIT 5`
+         LIMIT 8`
+      );
+
+      // 6. 7-Day Revenue & Booking Velocity Series
+      const [dailyRows] = await pool.query(
+        `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') as day,
+                COALESCE(SUM(CASE WHEN booking_status != 'cancelled' THEN total_amount ELSE 0 END), 0) as revenue,
+                COUNT(*) as bookingsCount
+         FROM bookings
+         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+         GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')
+         ORDER BY day ASC`
+      );
+
+      const dayMap = new Map();
+      (dailyRows || []).forEach((r) => {
+        dayMap.set(r.day, {
+          revenue: parseFloat(r.revenue) || 0,
+          bookings: parseInt(r.bookingsCount) || 0
+        });
+      });
+
+      const revenueSeries = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const found = dayMap.get(key);
+        revenueSeries.push({
+          date: key,
+          label,
+          revenue: found ? found.revenue : 0,
+          bookings: found ? found.bookings : 0
+        });
+      }
+
+      // 7. Top Performing Vehicles
+      const [topVehicles] = await pool.query(
+        `SELECT v.id, v.brand, v.model, v.daily_price, v.status,
+                (SELECT vi.image_url FROM vehicle_images vi WHERE vi.vehicle_id = v.id ORDER BY vi.is_primary DESC, vi.id ASC LIMIT 1) as vehicle_image,
+                COUNT(b.id) as bookingCount,
+                COALESCE(SUM(CASE WHEN b.booking_status != 'cancelled' THEN b.total_amount ELSE 0 END), 0) as revenue
+         FROM vehicles v
+         LEFT JOIN bookings b ON v.id = b.vehicle_id
+         GROUP BY v.id
+         ORDER BY revenue DESC, bookingCount DESC
+         LIMIT 4`
+      );
+
+      // 8. Maintenance Watchlist
+      const [maintenanceWatch] = await pool.query(
+        `SELECT m.id, m.maintenance_type, m.start_date, m.status, m.cost,
+                v.brand, v.model, v.registration_number
+         FROM maintenance m
+         JOIN vehicles v ON m.vehicle_id = v.id
+         WHERE m.status IN ('scheduled', 'in_progress')
+         ORDER BY m.start_date ASC
+         LIMIT 3`
       );
 
       res.status(200).json({
@@ -48,11 +135,23 @@ class AdminController {
         data: {
           stats: {
             totalRevenue,
+            totalBookings,
             activeBookings,
+            pendingBookings,
+            completedBookings,
+            cancelledBookings,
             totalCustomers,
-            fleetSize
+            fleetSize,
+            availableVehicles,
+            rentedVehicles,
+            maintenanceVehicles,
+            totalDrivers,
+            availableDrivers
           },
-          recentBookings
+          recentBookings,
+          revenueSeries,
+          topVehicles,
+          maintenanceWatch
         }
       });
     } catch (error) {
