@@ -110,7 +110,7 @@ const AdminLayout = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
         {/* Admin Header */}
-        <header className="h-16 sm:h-20 bg-drivex-bg/80 backdrop-blur-md border-b border-drivex-border flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 transition-colors duration-300">
+        <header className="relative z-30 h-16 sm:h-20 bg-drivex-bg/80 backdrop-blur-md border-b border-drivex-border flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 transition-colors duration-300">
           <div className="flex items-center gap-3 sm:gap-4">
             <button 
               className="lg:hidden text-drivex-text-muted hover:text-drivex-text transition-colors p-2 bg-drivex-card border border-drivex-border rounded-lg"
