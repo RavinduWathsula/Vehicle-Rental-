@@ -46,6 +46,7 @@ export const AdminBookings = () => {
         method: 'PUT',
         body: JSON.stringify({ booking_status: newStatus })
       });
+      window.dispatchEvent(new Event('notifications-updated'));
       // Refresh
       fetchBookings();
     } catch (err) {

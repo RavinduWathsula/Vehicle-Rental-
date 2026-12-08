@@ -1,4 +1,5 @@
 const { pool } = require('../config/database');
+const notificationService = require('../services/notification.service');
 
 class AdminController {
   /**
@@ -197,6 +198,12 @@ class AdminController {
 
       await pool.query('UPDATE users SET status = ? WHERE id = ? AND role = ?', [status, id, 'customer']);
 
+      await notificationService.createNotification(id, {
+        title: 'Account Status Updated',
+        message: `Your DriveX account status has been updated to ${status.toUpperCase()}.`,
+        type: 'system'
+      });
+
       res.status(200).json({
         success: true,
         message: 'Customer status updated successfully.'
@@ -369,10 +376,19 @@ class AdminController {
         [result.insertId]
       );
 
+      const rec = newRecord[0];
+      if (rec) {
+        await notificationService.notifyAdmins({
+          title: 'Maintenance Scheduled',
+          message: `${rec.brand} ${rec.model} (${rec.registration_number}) scheduled for ${rec.maintenance_type}.`,
+          type: 'system'
+        });
+      }
+
       res.status(201).json({
         success: true,
         message: 'Maintenance scheduled successfully.',
-        data: newRecord[0]
+        data: rec
       });
     } catch (error) {
       next(error);
@@ -389,12 +405,25 @@ class AdminController {
 
       await pool.query('UPDATE maintenance SET status = ? WHERE id = ?', [status, id]);
 
+      const [rec] = await pool.query(
+        `SELECT m.vehicle_id, v.brand, v.model, v.registration_number
+         FROM maintenance m
+         JOIN vehicles v ON m.vehicle_id = v.id
+         WHERE m.id = ?`,
+        [id]
+      );
+
       // If completed, check if vehicle can be restored to available
-      if (status === 'completed') {
-        const [rec] = await pool.query('SELECT vehicle_id FROM maintenance WHERE id = ?', [id]);
-        if (rec.length > 0) {
-          await pool.query("UPDATE vehicles SET status = 'available' WHERE id = ?", [rec[0].vehicle_id]);
-        }
+      if (status === 'completed' && rec.length > 0) {
+        await pool.query("UPDATE vehicles SET status = 'available' WHERE id = ?", [rec[0].vehicle_id]);
+      }
+
+      if (rec.length > 0) {
+        await notificationService.notifyAdmins({
+          title: `Maintenance ${String(status).replace('_', ' ').toUpperCase()}`,
+          message: `${rec[0].brand} ${rec[0].model} (${rec[0].registration_number}) maintenance marked as ${status}.`,
+          type: 'system'
+        });
       }
 
       res.status(200).json({

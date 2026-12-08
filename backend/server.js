@@ -20,7 +20,7 @@ const bookingRoutes = require('./src/routes/booking.routes');
 // const maintenanceRoutes = require('./src/routes/maintenance.routes');
 // const reviewRoutes = require('./src/routes/review.routes');
 // const couponRoutes = require('./src/routes/coupon.routes');
-// const notificationRoutes = require('./src/routes/notification.routes');
+const notificationRoutes = require('./src/routes/notification.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 
 const app = express();
@@ -100,6 +100,7 @@ app.get('/api/locations', async (req, res, next) => {
   }
 });
 
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 
 // --- Error Handling ---

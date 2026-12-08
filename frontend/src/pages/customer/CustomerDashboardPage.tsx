@@ -96,6 +96,7 @@ export const CustomerDashboardPage = () => {
     try {
       const id = cancellingBooking.id.replace(/^BK-/, '');
       await apiFetch(`/bookings/${id}/cancel`, { method: 'PUT' });
+      window.dispatchEvent(new Event('notifications-updated'));
       setCancellingBooking(null);
       const data = await getCustomerBookings();
       setBookings(data);

@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
+const notificationService = require('./notification.service');
 
 class AuthService {
   /**
@@ -39,6 +40,18 @@ class AuthService {
     const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1d' });
 
     delete newUser.password_hash;
+
+    // Emit welcome & admin alert notifications
+    await notificationService.createNotification(newUser.id, {
+      title: 'Welcome to DriveX',
+      message: `Hello ${fullName}, your account is verified and ready to reserve luxury vehicles.`,
+      type: 'system'
+    });
+    await notificationService.notifyAdmins({
+      title: 'New Customer Registered',
+      message: `${fullName} (${userData.email}) created a new DriveX account.`,
+      type: 'system'
+    });
 
     return {
       user: newUser,

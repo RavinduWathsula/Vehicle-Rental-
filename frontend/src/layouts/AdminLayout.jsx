@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { authService } from '../services/authService';
 import DateTimeDisplay from '../components/ui/DateTimeDisplay';
+import { NotificationBell } from '../components/ui/NotificationBell';
 import { 
   LayoutDashboard, 
   CarFront, 
@@ -13,7 +14,6 @@ import {
   PieChart, 
   Settings,
   LogOut,
-  Bell,
   Sun,
   Moon,
   Menu,
@@ -137,13 +137,7 @@ const AdminLayout = () => {
               {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
 
-            <button 
-              className="relative p-2 sm:p-2.5 bg-drivex-card hover:bg-drivex-card-hover border border-drivex-border rounded-full text-drivex-text-muted hover:text-drivex-text transition-colors shadow-sm"
-              title="Notifications"
-            >
-              <Bell size={17} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-drivex-accent rounded-full border-2 border-drivex-card"></span>
-            </button>
+            <NotificationBell isAdmin />
             <div className="h-6 sm:h-8 w-px bg-drivex-border"></div>
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">

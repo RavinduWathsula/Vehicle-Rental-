@@ -7,7 +7,6 @@ import {
   Heart, 
   Settings, 
   LogOut, 
-  Bell,
   Search,
   Menu,
   X,
@@ -17,6 +16,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { authService } from '../services/authService';
 import DateTimeDisplay from '../components/ui/DateTimeDisplay';
+import { NotificationBell } from '../components/ui/NotificationBell';
 import { useTheme } from '../context/ThemeContext';
 import { ConciergeChatbot } from '../components/chat/ConciergeChatbot';
 
@@ -181,13 +181,7 @@ const DashboardLayout = () => {
                 {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
               </button>
 
-              <button 
-                className="relative w-9 h-9 sm:w-10 sm:h-10 bg-[var(--card)] hover:bg-[var(--card-hover)] rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] transition-colors border border-[var(--border)] shadow-sm"
-                aria-label="Notifications"
-              >
-                <Bell size={17} />
-                <span className="absolute top-2 right-2.5 w-2 h-2 bg-[var(--accent)] rounded-full shadow-[0_0_10px_var(--accent)]" />
-              </button>
+              <NotificationBell />
             </div>
           </div>
         </header>

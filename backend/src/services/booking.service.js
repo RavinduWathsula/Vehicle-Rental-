@@ -2,6 +2,7 @@ const bookingModel = require('../models/booking.model');
 const vehicleModel = require('../models/vehicle.model');
 const { pool } = require('../config/database'); // For querying extras
 const CONSTANTS = require('../config/constants');
+const notificationService = require('./notification.service');
 
 class BookingService {
   /**
@@ -76,7 +77,26 @@ class BookingService {
     };
 
     // 5. Transactional Insert
-    return await bookingModel.createBooking(bookingData, pricing.bookingExtrasData);
+    const created = await bookingModel.createBooking(bookingData, pricing.bookingExtrasData);
+
+    // 6. Emit live notifications to customer and admins
+    const ref = created?.booking_reference || `DX-${created?.id}`;
+    const carLabel = `${created?.vehicle_brand || vehicle.brand || ''} ${created?.vehicle_model || vehicle.model || ''}`.trim();
+    const formattedTotal = Number(created?.total_amount || pricing.total_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    await notificationService.createNotification(userId, {
+      title: `Booking Confirmed (${ref})`,
+      message: `Your reservation for ${carLabel} is confirmed. Total: LKR ${formattedTotal}.`,
+      type: 'booking'
+    });
+
+    await notificationService.notifyAdmins({
+      title: `New Reservation (${ref})`,
+      message: `${created?.customer_name || 'A customer'} booked ${carLabel} for LKR ${formattedTotal}.`,
+      type: 'booking'
+    });
+
+    return created;
   }
 
   /**
@@ -193,7 +213,23 @@ class BookingService {
       throw error;
     }
 
-    return await bookingModel.updateStatus(id, { booking_status: 'cancelled' });
+    const updated = await bookingModel.updateStatus(id, { booking_status: 'cancelled' });
+    const ref = booking.booking_reference || `BK-${id}`;
+    const carLabel = `${booking.vehicle_brand || ''} ${booking.vehicle_model || ''}`.trim();
+
+    await notificationService.createNotification(booking.user_id, {
+      title: `Booking Cancelled (${ref})`,
+      message: `Your reservation for ${carLabel} has been cancelled.`,
+      type: 'booking'
+    });
+
+    await notificationService.notifyAdmins({
+      title: `Reservation Cancelled (${ref})`,
+      message: `${booking.customer_name || 'Customer'} cancelled ${carLabel} (${ref}).`,
+      type: 'booking'
+    });
+
+    return updated;
   }
 
   async adminUpdateStatus(id, updateData) {
@@ -206,7 +242,18 @@ class BookingService {
 
     // A real system would have strict FSM (Finite State Machine) validation here.
     // For now, we allow the admin to force update status.
-    return await bookingModel.updateStatus(id, updateData);
+    const updated = await bookingModel.updateStatus(id, updateData);
+    const ref = booking.booking_reference || `BK-${id}`;
+    const carLabel = `${booking.vehicle_brand || ''} ${booking.vehicle_model || ''}`.trim();
+    const nextStatus = updateData.booking_status || booking.booking_status;
+
+    await notificationService.createNotification(booking.user_id, {
+      title: `Booking Status Updated (${ref})`,
+      message: `Your reservation for ${carLabel} is now marked as ${String(nextStatus).toUpperCase()}.`,
+      type: 'booking'
+    });
+
+    return updated;
   }
 }
 
