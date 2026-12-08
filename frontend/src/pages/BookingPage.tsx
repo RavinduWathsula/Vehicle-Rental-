@@ -24,6 +24,7 @@ export const BookingPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const stateData = (location.state as any) || {};
+  const isDashboard = location.pathname.startsWith('/dashboard');
 
   const [currentStep, setCurrentStep] = useState<BookingStep>(1);
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -62,7 +63,7 @@ export const BookingPage = () => {
   useEffect(() => {
     const fetchVehicle = async () => {
       if (!id) {
-        navigate('/vehicles');
+        navigate(isDashboard ? '/dashboard/vehicles' : '/vehicles');
         return;
       }
       setLoading(true);
@@ -82,7 +83,7 @@ export const BookingPage = () => {
       }
     };
     fetchVehicle();
-  }, [id, navigate]);
+  }, [id, navigate, isDashboard]);
 
   const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, 5) as BookingStep);
   const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1) as BookingStep);
@@ -93,23 +94,23 @@ export const BookingPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#08090B] flex items-center justify-center pt-20">
-        <div className="w-12 h-12 border-4 border-[#00E5FF] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-[60vh] bg-[var(--bg)] flex items-center justify-center pt-12">
+        <div className="w-12 h-12 border-4 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (loadError && !vehicle) {
     return (
-      <div className="min-h-screen bg-[#08090B] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 text-[#00E5FF]">
+      <div className="min-h-[60vh] bg-[var(--bg)] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-16 h-16 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center mb-4 text-[var(--accent)] font-black text-xl">
           !
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">{loadError}</h2>
-        <p className="text-white/50 text-sm mb-6 max-w-md">The requested vehicle could not be loaded into the reservation engine.</p>
+        <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] mb-2">{loadError}</h2>
+        <p className="text-[var(--text-muted)] text-sm mb-6 max-w-md">The requested vehicle could not be loaded into the reservation engine.</p>
         <button 
-          onClick={() => navigate('/vehicles')}
-          className="px-6 py-2.5 rounded-lg bg-[#00E5FF] text-black font-bold uppercase tracking-wider text-xs hover:bg-[#00c4dc] transition-colors"
+          onClick={() => navigate(isDashboard ? '/dashboard/vehicles' : '/vehicles')}
+          className="px-6 py-2.5 rounded-lg bg-[var(--accent)] text-[var(--text-inverse)] font-bold uppercase tracking-wider text-xs hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
         >
           Return to Fleet
         </button>
@@ -120,38 +121,38 @@ export const BookingPage = () => {
   if (!vehicle) return null;
 
   return (
-    <div className="min-h-screen bg-[#08090B] pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-6 md:px-10">
+    <div className={`min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300 ${isDashboard ? 'pt-4 pb-16 px-2 sm:px-6' : 'pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-6 md:px-10'}`}>
       <div className="max-w-4xl mx-auto">
         
         {/* Progress Header */}
         <div className="mb-8 sm:mb-12">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-heading font-bold text-white">
-              Complete your <span className="text-[#00E5FF]">Booking.</span>
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-heading font-black text-[var(--text)] tracking-tight">
+              Complete your <span className="text-[var(--accent)]">Booking.</span>
             </h1>
-            <span className="text-xs font-bold text-[#00E5FF] uppercase tracking-widest sm:hidden">
+            <span className="text-xs font-bold text-[var(--accent)] uppercase tracking-widest sm:hidden">
               Step {currentStep} / 5
             </span>
           </div>
           
           <div className="flex items-center justify-between relative px-2">
-            <div className="absolute left-2 right-2 top-1/2 -translate-y-1/2 h-px bg-white/10 -z-10" />
+            <div className="absolute left-2 right-2 top-3.5 sm:top-4 h-px bg-[var(--border)] z-0" />
             <div 
-              className="absolute left-2 top-1/2 -translate-y-1/2 h-px bg-[#00E5FF] -z-10 transition-all duration-500 ease-out" 
+              className="absolute left-2 top-3.5 sm:top-4 h-0.5 bg-[var(--accent)] z-0 transition-all duration-500 ease-out" 
               style={{ width: `${((currentStep - 1) / 4) * 96}%` }} 
             />
             
             {steps.map(step => (
-              <div key={step.num} className="flex flex-col items-center gap-2 bg-[#08090B] px-1.5 sm:px-2">
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-colors duration-300 ${
+              <div key={step.num} className="relative z-10 flex flex-col items-center gap-2 bg-[var(--bg)] px-2 sm:px-3 transition-colors duration-300">
+                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-300 ${
                   currentStep >= step.num 
-                    ? 'bg-[#00E5FF] text-black shadow-[0_0_15px_rgba(0,229,255,0.4)]' 
-                    : 'bg-white/5 text-white/40 border border-white/10'
+                    ? 'bg-[var(--accent)] text-[var(--text-inverse)] shadow-md shadow-[var(--accent)]/30' 
+                    : 'bg-[var(--card)] text-[var(--text-muted)] border border-[var(--border)]'
                 }`}>
                   {step.num}
                 </div>
                 <span className={`text-[11px] font-bold tracking-widest hidden md:block ${
-                  currentStep >= step.num ? 'text-white' : 'text-white/40'
+                  currentStep >= step.num ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'
                 }`}>
                   {step.label}
                 </span>
@@ -161,7 +162,7 @@ export const BookingPage = () => {
         </div>
 
         {/* Dynamic Step Content */}
-        <div className="glassmorphism rounded-xl border border-white/10 overflow-hidden relative min-h-[460px] sm:min-h-[500px]">
+        <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden relative min-h-[460px] sm:min-h-[500px] shadow-xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}

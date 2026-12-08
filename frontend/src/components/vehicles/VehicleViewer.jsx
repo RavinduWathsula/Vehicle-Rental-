@@ -122,8 +122,8 @@ export const VehicleViewer = ({ vehicle }) => {
         <ImageGallery images={images} />
       )}
       
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-transparent to-[#08090B] z-10 hidden lg:block" />
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#08090B]/50 via-transparent to-[#08090B] z-10 lg:hidden" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-transparent to-[var(--bg)] z-10 hidden lg:block" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[var(--bg)]/40 via-transparent to-[var(--bg)] z-10 lg:hidden" />
     </div>
   );
 };

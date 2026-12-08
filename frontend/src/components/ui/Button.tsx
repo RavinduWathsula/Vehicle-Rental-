@@ -1,6 +1,5 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
-import { motion, type HTMLMotionProps } from 'framer-motion';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
@@ -12,10 +11,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, children, ...props }, ref) => {
     
     const variants = {
-      primary: "bg-[#00E5FF] text-black hover:bg-[#C5A028] shadow-[0_0_15px_rgba(212,175,55,0.3)]",
-      secondary: "bg-white text-black hover:bg-gray-100",
-      outline: "border border-white/20 text-white hover:bg-white/5",
-      ghost: "text-white hover:bg-white/5",
+      primary: "bg-[var(--accent)] text-[var(--text-inverse)] hover:bg-[var(--accent-hover)] shadow-md shadow-[var(--accent)]/25",
+      secondary: "bg-[var(--sidebar)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--card-hover)]",
+      outline: "border border-[var(--border)] text-[var(--text)] hover:bg-[var(--card-hover)]",
+      ghost: "text-[var(--text)] hover:bg-[var(--card-hover)]",
     };
 
     const sizes = {
@@ -28,8 +27,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-sm font-medium transition-all duration-300",
-          "focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/50 disabled:opacity-50 disabled:pointer-events-none",
+          "inline-flex items-center justify-center rounded-sm font-medium transition-all duration-300 cursor-pointer",
+          "focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50 disabled:opacity-50 disabled:pointer-events-none",
           variants[variant],
           sizes[size],
           className
