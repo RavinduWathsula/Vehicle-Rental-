@@ -4,6 +4,7 @@ const vehicleController = require('../controllers/vehicle.controller');
 const bookingController = require('../controllers/booking.controller');
 const adminController = require('../controllers/admin.controller');
 const handoverController = require('../controllers/handover.controller');
+const paymentAdminController = require('../controllers/paymentAdmin.controller');
 const { authenticateUser, requireAdmin } = require('../middleware/authMiddleware');
 const { validateRequest } = require('../middleware/validationMiddleware');
 const { updateBookingStatusSchema } = require('../validators/booking.validator');
@@ -25,6 +26,11 @@ router.delete('/bookings/:id', adminController.deleteBooking);
 // --- PICKUP & RETURN CHECKLISTS ---
 router.get('/checklists', handoverController.getChecklists);
 router.post('/bookings/:id/checklists', handoverController.saveChecklist);
+
+// --- PAYMENTS & REFUNDS ---
+router.get('/payments', paymentAdminController.getPayments);
+router.post('/bookings/:id/payments', paymentAdminController.recordPayment);
+router.post('/bookings/:id/refunds', paymentAdminController.recordRefund);
 
 // --- CUSTOMERS ---
 router.get('/customers', adminController.getCustomers);

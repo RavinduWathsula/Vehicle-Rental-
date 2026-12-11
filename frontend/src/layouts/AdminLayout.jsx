@@ -10,6 +10,7 @@ import {
   CalendarCheck, 
   CalendarDays,
   ClipboardCheck,
+  Banknote,
   Users, 
   UserCircle, 
   Wrench, 
@@ -39,17 +40,30 @@ const AdminLayout = () => {
     navigate('/login');
   };
 
-  const links = [
-    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-    { name: 'Vehicles', path: '/admin/vehicles', icon: CarFront },
-    { name: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
-    { name: 'Booking Calendar', path: '/admin/calendar', icon: CalendarDays },
-    { name: 'Pickup & Return', path: '/admin/handovers', icon: ClipboardCheck },
-    { name: 'Customers', path: '/admin/customers', icon: Users },
-    { name: 'Drivers', path: '/admin/drivers', icon: UserCircle },
-    { name: 'Maintenance', path: '/admin/maintenance', icon: Wrench },
-    { name: 'Reports', path: '/admin/reports', icon: PieChart },
-    { name: 'Settings', path: '/admin/settings', icon: Settings },
+  const navGroups = [
+    { title: 'Overview', links: [
+      { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    ] },
+    { title: 'Rental operations', links: [
+      { name: 'Bookings', path: '/admin/bookings', icon: CalendarCheck },
+      { name: 'Booking calendar', path: '/admin/calendar', icon: CalendarDays },
+      { name: 'Pickup & return', path: '/admin/handovers', icon: ClipboardCheck },
+    ] },
+    { title: 'Fleet', links: [
+      { name: 'Vehicles', path: '/admin/vehicles', icon: CarFront },
+      { name: 'Maintenance', path: '/admin/maintenance', icon: Wrench },
+    ] },
+    { title: 'People', links: [
+      { name: 'Customers', path: '/admin/customers', icon: Users },
+      { name: 'Drivers', path: '/admin/drivers', icon: UserCircle },
+    ] },
+    { title: 'Finance & insights', links: [
+      { name: 'Payments', path: '/admin/payments', icon: Banknote },
+      { name: 'Reports', path: '/admin/reports', icon: PieChart },
+    ] },
+    { title: 'System', links: [
+      { name: 'Settings', path: '/admin/settings', icon: Settings },
+    ] },
   ];
 
   return (
@@ -78,26 +92,34 @@ const AdminLayout = () => {
           </button>
         </div>
         
-        <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-2">
-          {links.map((link) => {
-            const Icon = link.icon;
-            const isActive = location.pathname === link.path || (link.path !== '/admin' && location.pathname.startsWith(link.path));
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all relative group overflow-hidden ${
-                  isActive
-                    ? 'text-drivex-accent bg-drivex-accent/10 border border-drivex-accent/20 shadow-sm' 
-                    : 'text-drivex-text-muted hover:text-drivex-text hover:bg-drivex-card-hover'
-                }`}
-              >
-                <Icon size={18} className={`relative z-10 ${isActive ? 'text-drivex-accent' : 'text-drivex-text-muted group-hover:text-drivex-text transition-colors'}`} />
-                <span className="uppercase tracking-widest relative z-10">{link.name}</span>
-              </Link>
-            );
-          })}
+        <nav aria-label="Admin sections" className="flex-1 overflow-y-auto px-4 py-5">
+          {navGroups.map((group, groupIndex) => (
+            <section key={group.title} className={groupIndex ? 'mt-5 border-t border-drivex-border/70 pt-4' : ''}>
+              <h2 className="mb-2 px-3 text-[9px] font-black uppercase tracking-[0.2em] text-drivex-text-muted/70">{group.title}</h2>
+              <div className="space-y-1">
+                {group.links.map((link) => {
+                  const Icon = link.icon;
+                  const isActive = location.pathname === link.path || (link.path !== '/admin' && location.pathname.startsWith(link.path));
+                  return (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      onClick={() => setSidebarOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[11px] font-bold transition-all relative group ${
+                        isActive
+                          ? 'text-drivex-accent bg-drivex-accent/10 border-drivex-accent/20 shadow-sm'
+                          : 'text-drivex-text-muted border-transparent hover:text-drivex-text hover:bg-drivex-card-hover'
+                      }`}
+                    >
+                      <Icon size={17} className={`shrink-0 ${isActive ? 'text-drivex-accent' : 'text-drivex-text-muted group-hover:text-drivex-text transition-colors'}`} />
+                      <span className="uppercase tracking-[0.12em]">{link.name}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </nav>
         
         <div className="p-4 border-t border-drivex-border bg-drivex-sidebar">

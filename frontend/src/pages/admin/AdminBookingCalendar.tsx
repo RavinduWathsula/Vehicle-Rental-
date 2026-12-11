@@ -119,6 +119,13 @@ export const AdminBookingCalendar = () => {
     setSelectedDay(next);
   };
 
+  const selectDay = (day: Date) => {
+    setSelectedDay(day);
+    if (day.getMonth() !== month.getMonth() || day.getFullYear() !== month.getFullYear()) {
+      setMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+    }
+  };
+
   const monthBookings = activeBookings.filter((booking) => {
     const pickup = parseDate(booking.pickup_datetime);
     const ret = parseDate(booking.return_datetime);
@@ -134,6 +141,7 @@ export const AdminBookingCalendar = () => {
           <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-drivex-accent"><CalendarDays size={14} /> Operations / Schedule</div>
           <h1 className="text-2xl font-black italic uppercase tracking-wider text-drivex-text sm:text-3xl">Booking Calendar</h1>
           <p className="mt-1 text-xs text-drivex-text-muted sm:text-sm">A live view of fleet commitments, handovers, and vehicle availability.</p>
+          <p className="mt-1 text-[10px] font-medium text-drivex-accent">Select any date to view that day’s schedule and available vehicles.</p>
         </div>
         <button onClick={loadData} className="flex w-fit items-center gap-2 rounded-lg border border-drivex-border bg-drivex-card px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-drivex-text transition hover:border-drivex-accent">
           <RefreshCw size={14} className={loading ? 'animate-spin text-drivex-accent' : ''} /> Refresh schedule
@@ -151,7 +159,7 @@ export const AdminBookingCalendar = () => {
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.8fr)]">
         <section className="overflow-hidden rounded-2xl border border-drivex-border bg-drivex-card shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-drivex-border bg-drivex-sidebar/50 px-4 py-4 sm:px-6">
-            <div><p className="text-lg font-black text-drivex-text">{monthNames[month.getMonth()]} <span className="text-drivex-accent">{month.getFullYear()}</span></p><p className="text-[10px] uppercase tracking-[0.16em] text-drivex-text-muted">Fleet schedule</p></div>
+            <div><p className="text-lg font-black text-drivex-text">{monthNames[month.getMonth()]} <span className="text-drivex-accent">{month.getFullYear()}</span></p><p className="text-[10px] uppercase tracking-[0.16em] text-drivex-text-muted">Fleet schedule</p><p className="mt-1 text-[10px] font-semibold text-drivex-accent">Viewing {selectedDay.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</p></div>
             <div className="flex items-center gap-2"><button aria-label="Previous month" onClick={() => changeMonth(-1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowLeft size={16} /></button><button onClick={() => { const today = new Date(); setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelectedDay(today); }} className="rounded-lg border border-drivex-border px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-drivex-text-muted hover:border-drivex-accent hover:text-drivex-text">Today</button><button aria-label="Next month" onClick={() => changeMonth(1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowRight size={16} /></button></div>
           </div>
           <div className="grid grid-cols-7 border-b border-drivex-border bg-drivex-sidebar/30">{weekdayNames.map((day) => <div key={day} className="py-3 text-center text-[9px] font-bold uppercase tracking-widest text-drivex-text-muted sm:text-[10px]">{day}</div>)}</div>
@@ -166,8 +174,8 @@ export const AdminBookingCalendar = () => {
               const today = isSameDay(day, new Date());
               const selected = isSameDay(day, selectedDay);
               const hasConflict = daily.some((booking) => conflicts.has(booking.id));
-              return <button key={`${dateKey(day)}-${index}`} onClick={() => setSelectedDay(day)} className={`group relative min-h-[74px] border-b border-r border-drivex-border/70 p-1.5 text-left transition sm:min-h-[104px] sm:p-2.5 ${selected ? 'bg-drivex-accent/[0.08] ring-1 ring-inset ring-drivex-accent/60' : 'hover:bg-drivex-sidebar/60'} ${!inMonth ? 'opacity-35' : ''}`}>
-                <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-bold ${today ? 'bg-drivex-accent text-drivex-text-inverse' : selected ? 'text-drivex-accent' : 'text-drivex-text'}`}>{day.getDate()}</span>
+              return <button key={`${dateKey(day)}-${index}`} type="button" onClick={() => selectDay(day)} aria-pressed={selected} aria-label={`${day.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}${daily.length ? `, ${daily.length} active booking${daily.length === 1 ? '' : 's'}` : ', no active bookings'}`} title="Select date" className={`group relative min-h-[74px] border-b border-r border-drivex-border/70 p-1.5 text-left transition sm:min-h-[104px] sm:p-2.5 ${selected ? 'z-[1] bg-drivex-accent/[0.12] ring-2 ring-inset ring-drivex-accent shadow-[inset_0_0_20px_rgba(0,229,255,0.08)]' : 'hover:bg-drivex-sidebar/60'} ${!inMonth ? 'opacity-35' : ''}`}>
+                <span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-black transition ${selected ? 'bg-drivex-accent text-drivex-text-inverse shadow-[0_0_12px_rgba(0,229,255,0.35)]' : today ? 'border border-drivex-accent/60 text-drivex-accent' : 'text-drivex-text'}`}>{day.getDate()}</span>
                 {hasConflict && <span className="absolute right-1.5 top-2 text-rose-400" title="Overlapping bookings"><AlertTriangle size={12} /></span>}
                 <div className="mt-1 space-y-1">{daily.slice(0, 2).map((booking) => <div key={booking.id} className={`truncate rounded border px-1 py-0.5 text-[8px] font-bold sm:px-1.5 sm:text-[9px] ${statusColor((booking.booking_status || 'pending').toLowerCase())}`}>{booking.brand} {booking.model}</div>)}{daily.length > 2 && <p className="px-1 text-[8px] font-bold text-drivex-text-muted">+{daily.length - 2} more</p>}</div>
               </button>;
