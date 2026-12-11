@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   Banknote,
+  Headset,
   Users, 
   UserCircle, 
   Wrench, 
@@ -56,6 +57,7 @@ const AdminLayout = () => {
     { title: 'People', links: [
       { name: 'Customers', path: '/admin/customers', icon: Users },
       { name: 'Drivers', path: '/admin/drivers', icon: UserCircle },
+      { name: 'Customer care', path: '/admin/customer-care', icon: Headset },
     ] },
     { title: 'Finance & insights', links: [
       { name: 'Payments', path: '/admin/payments', icon: Banknote },

@@ -9,11 +9,17 @@ import {
   XCircle,
   Search,
   RefreshCw,
-  Eye
+  Eye,
+  Star,
+  Send,
+  X
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCustomerBookings, type CustomerBooking } from '../../lib/api';
 import { BookingDetailsModal } from '../../components/ui/BookingDetailsModal';
+import { apiFetch } from '../../services/api';
+
+type CustomerReview = { id: number; booking_id: number; rating: number; comment: string; status: string; admin_response?: string | null; brand?: string; model?: string };
 
 export const CustomerBookings = () => {
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
@@ -21,17 +27,45 @@ export const CustomerBookings = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedBookingForDetails, setSelectedBookingForDetails] = useState<CustomerBooking | null>(null);
+  const [reviews, setReviews] = useState<CustomerReview[]>([]);
+  const [reviewBooking, setReviewBooking] = useState<CustomerBooking | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState('');
 
   const loadBookings = async () => {
     try {
       setLoading(true);
       const data = await getCustomerBookings();
       setBookings(data || []);
+      const reviewData = await apiFetch('/reviews/mine');
+      setReviews(reviewData.data || []);
     } catch (err) {
       console.error('Error fetching customer bookings:', err);
     } finally {
       setLoading(false);
     }
+  };
+
+  const submitReview = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!reviewBooking) return;
+    setReviewSaving(true);
+    setReviewError('');
+    try {
+      await apiFetch('/reviews', {
+        method: 'POST',
+        body: JSON.stringify({ booking_id: reviewBooking.internalId, rating: reviewRating, comment: reviewComment }),
+      });
+      const reviewData = await apiFetch('/reviews/mine');
+      setReviews(reviewData.data || []);
+      setReviewBooking(null);
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err: any) {
+      setReviewError(err.message || 'Could not submit your review.');
+    } finally { setReviewSaving(false); }
   };
 
   useEffect(() => {
@@ -224,13 +258,24 @@ export const CustomerBookings = () => {
                           </p>
                         </div>
 
-                        <button
-                          onClick={() => setSelectedBookingForDetails(booking)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent)]/10 hover:bg-[var(--accent)] text-[var(--accent)] hover:text-[var(--text-inverse)] transition-all cursor-pointer shadow-sm"
-                        >
-                          <Eye size={13} /> View Details
-                        </button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {isCompleted && (() => {
+                            const submittedReview = reviews.find((review) => review.booking_id === booking.internalId);
+                            return submittedReview ? (
+                              <span className="flex items-center gap-1 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-1.5 text-[10px] font-bold text-emerald-500"><Star size={12} fill="currentColor" /> Review {submittedReview.status}</span>
+                            ) : (
+                              <button onClick={() => { setReviewBooking(booking); setReviewError(''); }} className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-1.5 text-xs font-bold text-amber-600 transition hover:bg-amber-500/10"><Star size={13} /> Leave a review</button>
+                            );
+                          })()}
+                          <button
+                            onClick={() => setSelectedBookingForDetails(booking)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent)]/10 hover:bg-[var(--accent)] text-[var(--accent)] hover:text-[var(--text-inverse)] transition-all cursor-pointer shadow-sm"
+                          >
+                            <Eye size={13} /> View Details
+                          </button>
+                        </div>
                       </div>
+                      {isCompleted && reviews.find((review) => review.booking_id === booking.internalId)?.admin_response && <div className="basis-full rounded-lg border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-3 text-xs"><p className="mb-1 text-[9px] font-bold uppercase tracking-widest text-[var(--accent)]">DriveX response</p><p className="text-[var(--text)]">{reviews.find((review) => review.booking_id === booking.internalId)?.admin_response}</p></div>}
                     </div>
                   </motion.div>
                 );
@@ -246,6 +291,20 @@ export const CustomerBookings = () => {
         onClose={() => setSelectedBookingForDetails(null)}
         booking={selectedBookingForDetails}
       />
+
+      {reviewBooking && (
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="w-full max-w-lg rounded-t-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+            <div className="mb-5 flex items-start justify-between"><div><p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Completed rental</p><h2 className="mt-1 text-xl font-black text-[var(--text)]">Review your {reviewBooking.vehicle.name}</h2><p className="mt-1 text-xs text-[var(--text-muted)]">Booking {reviewBooking.id}</p></div><button type="button" onClick={() => setReviewBooking(null)} className="rounded-lg border border-[var(--border)] p-2 text-[var(--text-muted)]"><X size={16} /></button></div>
+            <form onSubmit={submitReview} className="space-y-4">
+              <fieldset><legend className="mb-2 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Your rating</legend><div className="flex gap-1">{[1, 2, 3, 4, 5].map((rating) => <button type="button" key={rating} onClick={() => setReviewRating(rating)} aria-label={`${rating} star${rating === 1 ? '' : 's'}`} className={`rounded-md p-1 transition ${rating <= reviewRating ? 'text-amber-400' : 'text-[var(--border)]'}`}><Star size={28} fill={rating <= reviewRating ? 'currentColor' : 'none'} /></button>)}</div></fieldset>
+              <label className="block"><span className="mb-1.5 block text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Your review <span className="font-normal normal-case tracking-normal">(optional)</span></span><textarea rows={4} maxLength={3000} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} placeholder="Tell other renters about your experience…" className="w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--text)] outline-none focus:border-[var(--accent)]" /></label>
+              {reviewError && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/5 p-3 text-xs text-rose-500">{reviewError}</p>}
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4"><p className="text-[9px] text-[var(--text-muted)]">Your review will appear after moderation.</p><button disabled={reviewSaving} className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-[var(--text-inverse)] disabled:opacity-50">{reviewSaving ? <RefreshCw size={13} className="animate-spin" /> : <Send size={13} />}Submit review</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

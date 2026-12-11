@@ -18,9 +18,11 @@ import {
   Activity,
   Volume2,
   Check,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Star
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { reviewService } from '../services/reviewService';
 
 const FLAGSHIP_SPECS: Record<string, any> = {
   'porsche': {
@@ -145,6 +147,7 @@ export const VehicleDetailsPage = () => {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
   const [drivingMode, setDrivingMode] = useState<'sport' | 'comfort' | 'track'>('sport');
 
   const [pickupDate, setPickupDate] = useState(searchParams.get('pickupDate') || '');
@@ -167,6 +170,13 @@ export const VehicleDetailsPage = () => {
     };
 
     fetchVehicle();
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    reviewService.getReviews(id)
+      .then((response: any) => setReviews(response.data || []))
+      .catch((err: any) => console.error('Could not load vehicle reviews:', err));
   }, [id]);
 
   if (loading) {
@@ -404,6 +414,11 @@ export const VehicleDetailsPage = () => {
               </ul>
             </div>
           )}
+
+          <section className="mb-10 sm:mb-12 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-xs font-bold uppercase tracking-widest text-[var(--text)]">Renter reviews</h2><p className="mt-1 text-[10px] text-[var(--text-muted)]">Feedback from completed DriveX rentals</p></div><div className="flex items-center gap-1.5 text-amber-400"><Star size={14} fill="currentColor" /><span className="text-xs font-black">{reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : '—'}</span><span className="text-[9px] text-[var(--text-muted)]">({reviews.length})</span></div></div>
+            {reviews.length === 0 ? <p className="rounded-xl border border-dashed border-[var(--border)] px-4 py-6 text-center text-xs text-[var(--text-muted)]">No approved reviews yet. Be the first to share your experience after your rental.</p> : <div className="space-y-3">{reviews.slice(0, 5).map((review) => <article key={review.id} className="rounded-xl border border-[var(--border)] bg-[var(--sidebar)] p-3"><div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-0.5 text-amber-400">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={11} fill={index < review.rating ? 'currentColor' : 'none'} />)}</div><p className="mt-1 text-[9px] font-bold text-[var(--text)]">{review.customer_name || 'DriveX renter'}</p></div><time className="text-[8px] text-[var(--text-muted)]">{new Date(review.created_at).toLocaleDateString()}</time></div>{review.comment && <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[var(--text)]">{review.comment}</p>}{review.admin_response && <div className="mt-3 border-l-2 border-[var(--accent)] pl-3"><p className="mb-1 text-[8px] font-bold uppercase tracking-widest text-[var(--accent)]">DriveX response</p><p className="whitespace-pre-wrap text-[10px] text-[var(--text-muted)]">{review.admin_response}</p></div>}</article>)}</div>}
+          </section>
 
           {/* Booking Summary Section */}
           <div className="mt-8">

@@ -17,12 +17,14 @@ import { CustomerDashboardPage } from './pages/customer/CustomerDashboardPage';
 import { CustomerBookings } from './pages/customer/CustomerBookings';
 import { CustomerFavorites } from './pages/customer/CustomerFavorites';
 import { CustomerProfile } from './pages/customer/CustomerProfile';
+import { CustomerSupport } from './pages/customer/CustomerSupport';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminVehicles } from './pages/admin/AdminVehicles';
 import { AdminBookings } from './pages/admin/AdminBookings';
 import { AdminBookingCalendar } from './pages/admin/AdminBookingCalendar';
 import { AdminHandovers } from './pages/admin/AdminHandovers';
 import { AdminPayments } from './pages/admin/AdminPayments';
+import { AdminCustomerCare } from './pages/admin/AdminCustomerCare';
 import { AdminCustomers } from './pages/admin/AdminCustomers';
 import { AdminDrivers } from './pages/admin/AdminDrivers';
 import { AdminMaintenance } from './pages/admin/AdminMaintenance';
@@ -61,6 +63,7 @@ const App = () => {
             <Route path="bookings" element={<CustomerBookings />} />
             <Route path="favorites" element={<CustomerFavorites />} />
             <Route path="profile" element={<CustomerProfile />} />
+            <Route path="support" element={<CustomerSupport />} />
           </Route>
 
           {/* Admin Dashboard Routes */}
@@ -71,6 +74,7 @@ const App = () => {
             <Route path="calendar" element={<AdminBookingCalendar />} />
             <Route path="handovers" element={<AdminHandovers />} />
             <Route path="payments" element={<AdminPayments />} />
+            <Route path="customer-care" element={<AdminCustomerCare />} />
             <Route path="customers" element={<AdminCustomers />} />
             <Route path="drivers" element={<AdminDrivers />} />
             <Route path="maintenance" element={<AdminMaintenance />} />

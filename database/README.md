@@ -2,7 +2,7 @@
 
 This database, named `drivex_rental`, is designed to support the DRIVEX vehicle rental system. It uses a relational model with InnoDB as the storage engine to enforce data integrity through foreign keys and constraints.
 
-For an existing installation, apply new SQL files in `database/migrations/` once, in filename order. The handover and refund features require `20261211_create_handover_checklists.sql` and `20261211_create_refunds.sql`. Fresh installations get both tables from `schema.sql`.
+For an existing installation, apply new SQL files in `database/migrations/` once, in filename order. The handover, refund, and customer care features require the SQL files in `database/migrations/`. Fresh installations get these tables and review response fields from `schema.sql`.
 
 ## Entity Relationship Overview
 
@@ -102,6 +102,10 @@ User feedback for completed bookings.
 - **user_id**: Foreign Key to `users`
 - **vehicle_id**: Foreign Key to `vehicles`
 - **rating**: 1 to 5 scale
+- **admin_response**: Public response written by an administrator
+
+### 13a. `support_tickets` and `support_messages`
+Customer support requests linked optionally to a booking, with category, priority, status, and a persistent customer/admin message thread.
 
 ### 14. `notifications`
 System alerts and messages for users.

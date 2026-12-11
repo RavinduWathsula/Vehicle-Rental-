@@ -160,7 +160,26 @@ export const AdminBookingCalendar = () => {
         <section className="overflow-hidden rounded-2xl border border-drivex-border bg-drivex-card shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-drivex-border bg-drivex-sidebar/50 px-4 py-4 sm:px-6">
             <div><p className="text-lg font-black text-drivex-text">{monthNames[month.getMonth()]} <span className="text-drivex-accent">{month.getFullYear()}</span></p><p className="text-[10px] uppercase tracking-[0.16em] text-drivex-text-muted">Fleet schedule</p><p className="mt-1 text-[10px] font-semibold text-drivex-accent">Viewing {selectedDay.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</p></div>
-            <div className="flex items-center gap-2"><button aria-label="Previous month" onClick={() => changeMonth(-1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowLeft size={16} /></button><button onClick={() => { const today = new Date(); setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelectedDay(today); }} className="rounded-lg border border-drivex-border px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-drivex-text-muted hover:border-drivex-accent hover:text-drivex-text">Today</button><button aria-label="Next month" onClick={() => changeMonth(1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowRight size={16} /></button></div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-drivex-accent/30 bg-drivex-accent/[0.06] px-2.5 py-2 text-[9px] font-bold uppercase tracking-wider text-drivex-accent transition hover:border-drivex-accent/60">
+                <CalendarDays size={14} />
+                <span className="hidden sm:inline">Jump to date</span>
+                <input
+                  aria-label="Jump to date"
+                  type="date"
+                  value={dateKey(selectedDay)}
+                  onChange={(event) => {
+                    if (!event.target.value) return;
+                    const [year, monthNumber, dayNumber] = event.target.value.split('-').map(Number);
+                    selectDay(new Date(year, monthNumber - 1, dayNumber));
+                  }}
+                  className="w-[108px] cursor-pointer bg-transparent text-[10px] font-bold text-drivex-text outline-none [color-scheme:light] dark:[color-scheme:dark] sm:w-[124px]"
+                />
+              </label>
+              <button aria-label="Previous month" onClick={() => changeMonth(-1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowLeft size={16} /></button>
+              <button onClick={() => { const today = new Date(); setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelectedDay(today); }} className="rounded-lg border border-drivex-border px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-drivex-text-muted hover:border-drivex-accent hover:text-drivex-text">Today</button>
+              <button aria-label="Next month" onClick={() => changeMonth(1)} className="rounded-lg border border-drivex-border p-2 text-drivex-text-muted hover:text-drivex-accent"><ArrowRight size={16} /></button>
+            </div>
           </div>
           <div className="grid grid-cols-7 border-b border-drivex-border bg-drivex-sidebar/30">{weekdayNames.map((day) => <div key={day} className="py-3 text-center text-[9px] font-bold uppercase tracking-widest text-drivex-text-muted sm:text-[10px]">{day}</div>)}</div>
           <div className="grid grid-cols-7">

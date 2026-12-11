@@ -4,6 +4,7 @@ import {
   LayoutDashboard, 
   CarFront, 
   CalendarCheck, 
+  LifeBuoy,
   Heart, 
   Settings, 
   LogOut, 
@@ -53,6 +54,7 @@ const DashboardLayout = () => {
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Book Vehicle', path: '/dashboard/vehicles', icon: CarFront },
     { name: 'My Bookings', path: '/dashboard/bookings', icon: CalendarCheck },
+    { name: 'Support', path: '/dashboard/support', icon: LifeBuoy },
     { name: 'Favorites', path: '/dashboard/favorites', icon: Heart },
     { name: 'Settings', path: '/dashboard/profile', icon: Settings },
   ];

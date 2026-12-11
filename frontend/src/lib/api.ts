@@ -278,6 +278,7 @@ export const getPublicDrivers = async (): Promise<PublicDriver[]> => {
 
 export interface CustomerBooking {
   id: string;
+  internalId: number;
   vehicle: {
     id: string;
     name: string;
@@ -316,6 +317,7 @@ export const getCustomerBookings = async (): Promise<CustomerBooking[]> => {
 
     return {
       id: b.booking_reference || `BK-${b.id}`,
+      internalId: Number(b.id),
       vehicle: {
         id: String(b.vehicle_id || ''),
         name: `${b.brand || ''} ${b.model || ''}`.trim() || 'Vehicle',

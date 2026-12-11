@@ -22,6 +22,8 @@ const bookingRoutes = require('./src/routes/booking.routes');
 // const couponRoutes = require('./src/routes/coupon.routes');
 const notificationRoutes = require('./src/routes/notification.routes');
 const adminRoutes = require('./src/routes/admin.routes');
+const supportRoutes = require('./src/routes/support.routes');
+const reviewRoutes = require('./src/routes/review.routes');
 
 const app = express();
 
@@ -58,6 +60,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 // app.use('/api/categories', categoryRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 app.get('/api/drivers', async (req, res, next) => {
   try {
