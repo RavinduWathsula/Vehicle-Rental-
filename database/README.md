@@ -2,6 +2,8 @@
 
 This database, named `drivex_rental`, is designed to support the DRIVEX vehicle rental system. It uses a relational model with InnoDB as the storage engine to enforce data integrity through foreign keys and constraints.
 
+For an existing installation, apply new SQL files in `database/migrations/` once, in filename order. The handover checklist feature requires `20261211_create_handover_checklists.sql`. Fresh installations get this table from `schema.sql`.
+
 ## Entity Relationship Overview
 
 The database consists of 14 core tables handling users, vehicles, bookings, payments, and system operations.
@@ -73,6 +75,9 @@ Junction table linking bookings to their chosen extras.
 - **booking_id**: Foreign Key to `bookings` (Cascade delete)
 - **extra_id**: Foreign Key to `extras`
 - **price**: Snapshot of the price at the time of booking
+
+### 10a. `handover_checklists`
+Stores pickup and return condition records for each booking, including odometer, fuel level, condition, notes, photos, and late-return calculation. Each booking can have one pickup record and one return record.
 
 ### 11. `payments`
 Records of financial transactions related to bookings.

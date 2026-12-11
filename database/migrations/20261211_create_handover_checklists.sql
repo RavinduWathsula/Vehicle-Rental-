@@ -1,0 +1,21 @@
+CREATE TABLE handover_checklists (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT NOT NULL,
+  check_type ENUM('pickup', 'return') NOT NULL,
+  mileage BIGINT UNSIGNED NOT NULL,
+  fuel_level TINYINT UNSIGNED NOT NULL,
+  condition_rating ENUM('excellent', 'good', 'fair', 'damaged') NOT NULL,
+  notes TEXT,
+  photos LONGTEXT,
+  actual_datetime DATETIME NOT NULL,
+  is_late BOOLEAN NOT NULL DEFAULT FALSE,
+  late_minutes INT UNSIGNED NOT NULL DEFAULT 0,
+  checked_by INT DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_handover_booking_type (booking_id, check_type),
+  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+  FOREIGN KEY (checked_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_handover_actual_datetime (actual_datetime),
+  INDEX idx_handover_late (is_late)
+) ENGINE=InnoDB;

@@ -3,6 +3,7 @@ const router = express.Router();
 const vehicleController = require('../controllers/vehicle.controller');
 const bookingController = require('../controllers/booking.controller');
 const adminController = require('../controllers/admin.controller');
+const handoverController = require('../controllers/handover.controller');
 const { authenticateUser, requireAdmin } = require('../middleware/authMiddleware');
 const { validateRequest } = require('../middleware/validationMiddleware');
 const { updateBookingStatusSchema } = require('../validators/booking.validator');
@@ -20,6 +21,10 @@ router.get('/vehicles', vehicleController.getAdminVehicles);
 router.get('/bookings', bookingController.getAdminBookings);
 router.put('/bookings/:id/status', validateRequest(updateBookingStatusSchema), bookingController.adminUpdateStatus);
 router.delete('/bookings/:id', adminController.deleteBooking);
+
+// --- PICKUP & RETURN CHECKLISTS ---
+router.get('/checklists', handoverController.getChecklists);
+router.post('/bookings/:id/checklists', handoverController.saveChecklist);
 
 // --- CUSTOMERS ---
 router.get('/customers', adminController.getCustomers);
