@@ -20,6 +20,7 @@ import { CustomerProfile } from './pages/customer/CustomerProfile';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminVehicles } from './pages/admin/AdminVehicles';
 import { AdminBookings } from './pages/admin/AdminBookings';
+import { AdminBookingCalendar } from './pages/admin/AdminBookingCalendar';
 import { AdminCustomers } from './pages/admin/AdminCustomers';
 import { AdminDrivers } from './pages/admin/AdminDrivers';
 import { AdminMaintenance } from './pages/admin/AdminMaintenance';
@@ -65,6 +66,7 @@ const App = () => {
             <Route index element={<AdminDashboard />} />
             <Route path="vehicles" element={<AdminVehicles />} />
             <Route path="bookings" element={<AdminBookings />} />
+            <Route path="calendar" element={<AdminBookingCalendar />} />
             <Route path="customers" element={<AdminCustomers />} />
             <Route path="drivers" element={<AdminDrivers />} />
             <Route path="maintenance" element={<AdminMaintenance />} />
