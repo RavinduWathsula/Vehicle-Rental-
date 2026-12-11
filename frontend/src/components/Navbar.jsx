@@ -190,7 +190,7 @@ const Navbar = () => {
               </button>
             )}
 
-            {currentUser ? (
+            {currentUser && !isHome ? (
               <Link
                 to={currentUser.role === 'admin' ? '/admin' : '/dashboard'}
                 className="px-4 py-2 bg-[var(--accent)] text-[var(--text-inverse)] text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-all rounded-sm shadow-lg shadow-[var(--accent)]/20 flex items-center gap-2"
@@ -238,7 +238,7 @@ const Navbar = () => {
                 {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
               </button>
             )}
-            {currentUser ? (
+            {currentUser && !isHome ? (
               <Link 
                 to={currentUser.role === 'admin' ? '/admin' : '/dashboard'}
                 className="px-3.5 py-1.5 bg-[var(--accent)] text-[var(--text-inverse)] text-xs font-black uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-colors rounded-sm shadow-md"
@@ -302,7 +302,7 @@ const Navbar = () => {
               </nav>
 
               <div className="pt-4 flex flex-col gap-3">
-                {currentUser ? (
+                {currentUser && !isHome ? (
                   <Link
                     to={currentUser.role === 'admin' ? '/admin' : '/dashboard'}
                     onClick={() => setMobileMenuOpen(false)}
