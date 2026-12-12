@@ -22,6 +22,7 @@ export const AdminCustomers = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [deletingCustomer, setDeletingCustomer] = useState<any | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const fetchCustomers = async () => {
     try {
@@ -54,6 +55,7 @@ export const AdminCustomers = () => {
   };
 
   const handleDelete = (customer: any) => {
+    setDeleteError('');
     setDeletingCustomer(customer);
   };
 
@@ -64,11 +66,11 @@ export const AdminCustomers = () => {
       await apiFetch(`/admin/customers/${deletingCustomer.id}`, {
         method: 'DELETE'
       });
+      setCustomers((current) => current.filter((customer) => customer.id !== deletingCustomer.id));
       setDeletingCustomer(null);
-      fetchCustomers();
     } catch (err: any) {
       console.error('Failed to delete customer:', err);
-      setDeletingCustomer(null);
+      setDeleteError(err.message || 'Failed to delete customer account.');
     } finally {
       setDeleteLoading(false);
     }
@@ -252,6 +254,7 @@ export const AdminCustomers = () => {
           subtitle: `${deletingCustomer.email} • ${deletingCustomer.phone || 'No phone'}`,
           badge: deletingCustomer.status,
         } : null}
+        message={deleteError || 'Are you sure you want to delete this customer account? Personal details will be removed while booking and payment history is retained.'}
       />
     </div>
   );

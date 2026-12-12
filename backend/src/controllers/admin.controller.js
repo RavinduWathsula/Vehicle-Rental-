@@ -28,7 +28,7 @@ class AdminController {
 
       // 2. Total Customers
       const [custRows] = await pool.query(
-        "SELECT COUNT(*) as totalCustomers FROM users WHERE role = 'customer'"
+        "SELECT COUNT(*) as totalCustomers FROM users WHERE role = 'customer' AND deleted_at IS NULL"
       );
       const totalCustomers = parseInt(custRows[0].totalCustomers) || 0;
 
@@ -171,7 +171,7 @@ class AdminController {
                 COALESCE(SUM(CASE WHEN b.booking_status != 'cancelled' THEN b.total_amount ELSE 0 END), 0) as total_spent
          FROM users u
          LEFT JOIN bookings b ON u.id = b.user_id
-         WHERE u.role = 'customer'
+         WHERE u.role = 'customer' AND u.deleted_at IS NULL
          GROUP BY u.id
          ORDER BY u.created_at DESC`
       );
@@ -219,10 +219,18 @@ class AdminController {
   deleteCustomer = async (req, res, next) => {
     try {
       const { id } = req.params;
-      await pool.query('DELETE FROM users WHERE id = ? AND role = ?', [id, 'customer']);
+      const [result] = await pool.query(
+        `UPDATE users
+         SET name = ?, email = ?, phone = NULL, status = 'inactive', deleted_at = CURRENT_TIMESTAMP
+         WHERE id = ? AND role = 'customer' AND deleted_at IS NULL`,
+        [`Deleted Customer #${id}`, `deleted-customer-${id}@deleted.invalid`, id]
+      );
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ success: false, message: 'Customer account was not found.' });
+      }
       res.status(200).json({
         success: true,
-        message: 'Customer deleted successfully.'
+        message: 'Customer account deleted. Booking and payment history was retained.'
       });
     } catch (error) {
       next(error);

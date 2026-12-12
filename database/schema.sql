@@ -16,6 +16,7 @@ CREATE TABLE users (
     phone VARCHAR(50),
     role ENUM('customer', 'staff', 'admin') NOT NULL DEFAULT 'customer',
     status ENUM('active', 'inactive', 'suspended') NOT NULL DEFAULT 'active',
+    deleted_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_users_email (email)
