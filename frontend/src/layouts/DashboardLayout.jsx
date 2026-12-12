@@ -50,13 +50,19 @@ const DashboardLayout = () => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  const links = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Book Vehicle', path: '/dashboard/vehicles', icon: CarFront },
-    { name: 'My Bookings', path: '/dashboard/bookings', icon: CalendarCheck },
-    { name: 'Support', path: '/dashboard/support', icon: LifeBuoy },
-    { name: 'Favorites', path: '/dashboard/favorites', icon: Heart },
-    { name: 'Settings', path: '/dashboard/profile', icon: Settings },
+  const navGroups = [
+    { title: 'Overview', links: [
+      { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    ] },
+    { title: 'Rental operations', links: [
+      { name: 'Book Vehicle', path: '/dashboard/vehicles', icon: CarFront },
+      { name: 'My Bookings', path: '/dashboard/bookings', icon: CalendarCheck },
+    ] },
+    { title: 'Your account', links: [
+      { name: 'Support', path: '/dashboard/support', icon: LifeBuoy },
+      { name: 'Favorites', path: '/dashboard/favorites', icon: Heart },
+      { name: 'Settings', path: '/dashboard/profile', icon: Settings },
+    ] },
   ];
 
   const handleLogout = () => {
@@ -103,28 +109,35 @@ const DashboardLayout = () => {
           </button>
         </div>
 
-        <div className="px-6 py-4 flex-1 overflow-y-auto">
-          <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-4 px-2">Menu</p>
-          <nav className="space-y-2">
-            {links.map((link) => {
-              const Icon = link.icon;
-              const isActive = location.pathname === link.path || (link.path !== '/dashboard' && link.path !== '/dashboard/vehicles' && location.pathname.startsWith(link.path));
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 shadow-[0_0_10px_var(--accent)_inset]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--card-hover)]'
-                  }`}
-                >
-                  <Icon size={18} className={isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'} />
-                  {link.name}
-                </Link>
-              );
-            })}
+        <div className="px-4 py-5 flex-1 overflow-y-auto">
+          <nav aria-label="User sections">
+            {navGroups.map((group, groupIndex) => (
+              <section key={group.title} className={groupIndex ? 'mt-5 border-t border-[var(--border)] pt-4' : ''}>
+                <h2 className="mb-2 px-3 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)]/70">{group.title}</h2>
+                <div className="space-y-1">
+                  {group.links.map((link) => {
+                    const Icon = link.icon;
+                    const isActive = location.pathname === link.path || (link.path !== '/dashboard' && link.path !== '/dashboard/vehicles' && location.pathname.startsWith(link.path));
+                    return (
+                      <Link
+                        key={link.path}
+                        to={link.path}
+                        onClick={() => setSidebarOpen(false)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[11px] font-bold transition-all group ${
+                          isActive
+                            ? 'text-[var(--accent)] bg-[var(--accent)]/10 border-[var(--accent)]/20 shadow-sm'
+                            : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text)] hover:bg-[var(--card-hover)]'
+                        }`}
+                      >
+                        <Icon size={17} className={`shrink-0 ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors'}`} />
+                        <span className="uppercase tracking-[0.12em]">{link.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </nav>
         </div>
 
