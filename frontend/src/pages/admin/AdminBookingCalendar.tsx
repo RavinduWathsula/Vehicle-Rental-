@@ -58,9 +58,10 @@ export const AdminBookingCalendar = () => {
     try {
       const [bookingResponse, vehicleResponse] = await Promise.all([
         apiFetch('/admin/bookings?limit=1000'),
-        apiFetch('/admin/vehicles'),
+        apiFetch('/admin/vehicles?limit=1000'),
       ]);
       if (!bookingResponse.success) throw new Error('Could not load bookings.');
+      if (!vehicleResponse.success) throw new Error('Could not load vehicles.');
       setBookings(bookingResponse.data || []);
       setVehicles(vehicleResponse.data || []);
     } catch (err) {
@@ -81,10 +82,15 @@ export const AdminBookingCalendar = () => {
         const first = activeBookings[i];
         const second = activeBookings[j];
         if (String(first.vehicle_id) !== String(second.vehicle_id)) continue;
-        const firstStart = parseDate(first.pickup_datetime)?.getTime() ?? 0;
-        const firstEnd = parseDate(first.return_datetime)?.getTime() ?? 0;
-        const secondStart = parseDate(second.pickup_datetime)?.getTime() ?? 0;
-        const secondEnd = parseDate(second.return_datetime)?.getTime() ?? 0;
+        const firstStart = parseDate(first.pickup_datetime)?.getTime();
+        const firstEnd = parseDate(first.return_datetime)?.getTime();
+        const secondStart = parseDate(second.pickup_datetime)?.getTime();
+        const secondEnd = parseDate(second.return_datetime)?.getTime();
+        if (
+          firstStart === undefined || firstEnd === undefined || secondStart === undefined || secondEnd === undefined ||
+          !Number.isFinite(firstStart) || !Number.isFinite(firstEnd) ||
+          !Number.isFinite(secondStart) || !Number.isFinite(secondEnd)
+        ) continue;
         if (firstStart < secondEnd && secondStart < firstEnd) {
           conflicted.add(first.id);
           conflicted.add(second.id);
@@ -215,12 +221,12 @@ export const AdminBookingCalendar = () => {
               </motion.div>)}
             </div>
           </section>
-          <section className="rounded-2xl border border-drivex-border bg-drivex-card p-5"><div className="mb-3 flex items-center justify-between"><div><h2 className="font-black text-drivex-text">Fleet availability</h2><p className="mt-0.5 text-xs text-drivex-text-muted">On {selectedDay.toLocaleDateString([], { month: 'short', day: 'numeric' })}</p></div><CarFront size={18} className="text-drivex-accent" /></div><div className="space-y-2">{loading ? <p className="py-4 text-center text-xs text-drivex-text-muted">Loading fleet…</p> : vehicles.length === 0 ? <p className="py-4 text-center text-xs text-drivex-text-muted">No vehicles available.</p> : vehicles.slice(0, 6).map((vehicle) => {
+          <section className="rounded-2xl border border-drivex-border bg-drivex-card p-5"><div className="mb-3 flex items-center justify-between"><div><h2 className="font-black text-drivex-text">Fleet availability</h2><p className="mt-0.5 text-xs text-drivex-text-muted">On {selectedDay.toLocaleDateString([], { month: 'short', day: 'numeric' })}</p></div><CarFront size={18} className="text-drivex-accent" /></div><div className="max-h-[390px] space-y-2 overflow-y-auto">{loading ? <p className="py-4 text-center text-xs text-drivex-text-muted">Loading fleet…</p> : vehicles.length === 0 ? <p className="py-4 text-center text-xs text-drivex-text-muted">No vehicles available.</p> : vehicles.map((vehicle) => {
             const booked = selectedBookings.some((booking) => String(booking.vehicle_id) === String(vehicle.id));
             const maintenance = ['maintenance', 'unavailable', 'inactive', 'rented'].includes((vehicle.status || '').toLowerCase());
             const available = !booked && !maintenance;
             return <div key={vehicle.id} className="flex items-center justify-between gap-2 rounded-lg border border-drivex-border/70 px-3 py-2"><div className="min-w-0"><p className="truncate text-xs font-bold text-drivex-text">{vehicle.brand} {vehicle.model}</p><p className="text-[9px] text-drivex-text-muted">{vehicle.registration_number || `Vehicle #${vehicle.id}`}</p></div><span className={`shrink-0 rounded-full px-2 py-1 text-[8px] font-bold uppercase tracking-wider ${available ? 'bg-emerald-400/10 text-emerald-300' : 'bg-amber-400/10 text-amber-300'}`}>{available ? 'Available' : maintenance ? 'Service' : 'Booked'}</span></div>;
-          })}{vehicles.length > 6 && <p className="pt-1 text-center text-[9px] text-drivex-text-muted">+{vehicles.length - 6} more vehicles in fleet</p>}</div></section>
+          })}</div></section>
         </aside>
       </div>
     </div>

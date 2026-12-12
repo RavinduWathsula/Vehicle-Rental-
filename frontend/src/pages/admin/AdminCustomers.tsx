@@ -247,7 +247,6 @@ export const AdminCustomers = () => {
         onConfirm={confirmDeleteCustomer}
         isLoading={deleteLoading}
         title="Delete Customer Account"
-        message="Are you sure you want to permanently delete this customer profile? The user will no longer be able to log in."
         confirmText="Delete Account"
         item={deletingCustomer ? {
           title: deletingCustomer.name,
